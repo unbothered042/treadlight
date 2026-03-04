@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Order #{{ order.id }}</h2>
+
+    <div class="row">
+        <!-- Order Details -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Order Date:</strong> {{ order.created_at|date:"M d, Y - H:i" }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge 
+                            {% if order.status == 'pending' %}bg-warning
+                            {% elif order.status == 'processing' %}bg-info
+                            {% elif order.status == 'shipped' %}bg-primary
+                            {% elif order.status == 'delivered' %}bg-success
+                            {% elif order.status == 'cancelled' %}bg-danger
+                            {% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Payment Status:</strong> 
+                        {% if order.is_paid %}
+                            <span class="badge bg-success">Paid</span>
+                            <br><small class="text-muted">{{ order.payment_date|date:"M d, Y - H:i" }}</small>
+                        {% else %}
+                            <span class="badge bg-danger">Unpaid</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Total Amount:</strong> <span class="text-danger fw-bold">₦{{ order.total_amount|floatformat:2|intcomma }}</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Details -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Shipping Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Address:</strong><br>{{ order.shipping_address }}</p>
+                    <p><strong>City:</strong> {{ order.shipping_city }}</p>
+                    <p><strong>State:</strong> {{ order.shipping_state }}</p>
+                    <p><strong>Phone:</strong> {{ order.shipping_phone }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Order Items</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-center">Quantity</th>
+                            <th>Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td class="d-flex align-items-center">
+                                {% if item.product and item.product.image %}
+                                    <img src="{{ item.product.image.url }}" class="img-thumbnail me-2" style="width:70px; height:70px; object-fit:cover;">
+                                {% endif %}
+                                <span>{{ item.product_name }}</span>
+                            </td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td>₦{{ item.price|floatformat:2|intcomma }}</td>
+                            <td>₦{{ item.get_subtotal|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td><strong>₦{{ order.total_amount|floatformat:2|intcomma }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mb-4">
+        {% if user.is_staff %}
+            <!-- Admin Actions -->
+            <form method="POST" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                {% csrf_token %}
+                <select name="status" class="form-select d-inline w-auto" required>
+                    <option value="">Update Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+        {% endif %}
+
+        {% if order.status == 'pending' and not order.is_paid %}
+            <a href="{% url 'payment_page' order.id %}" class="btn btn-success">Proceed to Payment</a>
+        {% endif %}
+
+        {% if order.status == 'pending' %}
+            <a href="{% url 'cancel_order' order.id %}" class="btn btn-danger" 
+               onclick="return confirm('Are you sure you want to cancel this order?')">
+                Cancel Order
+            </a>
+        {% endif %}
+
+        <a href="{% url 'order_list' %}" class="btn btn-secondary">Back to Orders</a>
+    </div>
+</div>
+
+{% endblock %}

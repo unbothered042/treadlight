@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">{% if user.is_staff %}All Payments{% else %}My Payments{% endif %}</h2>
+
+    <!-- FILTER BAR -->
+    <form method="GET" action="" class="row mb-4">
+        
+        <!-- STATUS FILTER -->
+        <div class="col-md-4 mb-2">
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+                <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
+                <option value="failed" {% if request.GET.status == "failed" %}selected{% endif %}>Failed</option>
+                <option value="refunded" {% if request.GET.status == "refunded" %}selected{% endif %}>Refunded</option>
+            </select>
+        </div>
+
+        <!-- PAYMENT METHOD FILTER -->
+        <div class="col-md-4 mb-2">
+            <select name="payment_method" class="form-control">
+                <option value="">All Methods</option>
+                <option value="card" {% if request.GET.payment_method == "card" %}selected{% endif %}>Card</option>
+                <option value="bank_transfer" {% if request.GET.payment_method == "bank_transfer" %}selected{% endif %}>Bank Transfer</option>
+                <option value="cash" {% if request.GET.payment_method == "cash" %}selected{% endif %}>Cash on Delivery</option>
+            </select>
+        </div>
+
+        <!-- APPLY FILTERS BUTTON -->
+        <div class="col-md-2 mb-2">
+            <button type="submit" class="btn btn-dark w-100">Apply</button>
+        </div>
+
+        <!-- RESET FILTERS -->
+        <div class="col-md-2 mb-2">
+            <a href="{% url 'payment_list' %}" class="btn btn-secondary w-100">Reset</a>
+        </div>
+    </form>
+
+    <!-- PAYMENTS TABLE -->
+    {% if payments %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        {% if user.is_staff %}
+                        <th>Action</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.transaction_id }}</td>
+                        <td><a href="{% url 'order_detail' payment.order.id %}">#{{ payment.order.id }}</a></td>
+                        <td>{{ payment.created_at|date:"M d, Y" }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>₦{{ payment.amount|floatformat:2|intcomma }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if payment.status == 'pending' %}bg-warning
+                                {% elif payment.status == 'completed' %}bg-success
+                                {% elif payment.status == 'failed' %}bg-danger
+                                {% elif payment.status == 'refunded' %}bg-info
+                                {% endif %}">
+                                {{ payment.get_status_display }}
+                            </span>
+                        </td>
+                        {% if user.is_staff %}
+                        <td>
+                            {% if payment.status == 'pending' %}
+                            <form method="POST" action="{% url 'verify_payment' payment.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                                <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No payments found.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

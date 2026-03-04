@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+    {% block content %} 
+    {% load static %}
+    {% load crispy_forms_tags %}
+
+    {% include "message.html" %}
+
+
+    <div class="container col-md-4 mt-5 border p-3 rounded">
+            <h3 class="text-center h5">Edit Profile</h3>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{user_form|crispy}}
+                {{profile_form|crispy}}
+                <button class="btn btn-primary w-100">Save</button>
+            </form>
+
+    </div>
+
+{% endblock %}

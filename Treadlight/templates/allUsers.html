@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+    {% block content %}
+    {% load static %}
+    {% include "message.html" %}
+        
+
+    <table class="table my-3 container table-striped">
+        <h4 class="text-center my-2">User Management</h4>
+        <thead>
+            <tr>
+            <th scope="col">#</th>
+            <th scope="col">First</th>
+            <th scope="col">Last</th>
+            <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users  %}
+            <tr>
+            <th scope="row">{{forloop.counter}}</th>
+            <td>{{user.first_name}}</td>
+            <td>{{user.last_name}}</td>
+            <td>
+                <div class="dropdown">
+                    <span data-bs-toggle= "dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots-vertical"></i>
+                
+                    </span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url "profile" user.id %}">View</a></li>
+                        {% if user.is_active %}
+                        <li><a class="dropdown-item text-danger" href="#">Deactivate</a></li>
+                        {% else %}
+                        <li><a class="dropdown-item text-success" href="#">Activate</a></li>
+                        {% endif %}
+                        
+                        {% comment %} <li><a class="dropdown-item" href="#">Something else here</a></li> {% endcomment %}
+                    </ul>
+                </div>
+                
+            </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+</table>
+
+
+{% endblock content %}  

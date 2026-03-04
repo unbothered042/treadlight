@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">{% if user.is_staff %}All Orders{% else %}My Orders{% endif %}</h2>
+
+    <!-- FILTER + SORT BAR -->
+    <form method="GET" action="" class="row mb-4">
+        
+        <!-- STATUS FILTER -->
+        <div class="col-md-4 mb-2">
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+                <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>Processing</option>
+                <option value="shipped" {% if request.GET.status == "shipped" %}selected{% endif %}>Shipped</option>
+                <option value="delivered" {% if request.GET.status == "delivered" %}selected{% endif %}>Delivered</option>
+                <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+
+        <!-- SORT -->
+        <div class="col-md-4 mb-2">
+            <select name="sort" class="form-control">
+                <option value="">Sort By</option>
+                <option value="newest" {% if request.GET.sort == "newest" %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if request.GET.sort == "oldest" %}selected{% endif %}>Oldest</option>
+                <option value="high-low" {% if request.GET.sort == "high-low" %}selected{% endif %}>Amount: High → Low</option>
+                <option value="low-high" {% if request.GET.sort == "low-high" %}selected{% endif %}>Amount: Low → High</option>
+            </select>
+        </div>
+
+        <!-- APPLY FILTERS BUTTON -->
+        <div class="col-md-2 mb-2">
+            <button type="submit" class="btn btn-dark w-100">Apply</button>
+        </div>
+
+        <!-- RESET FILTERS -->
+        <div class="col-md-2 mb-2">
+            <a href="{% url 'order_list' %}" class="btn btn-secondary w-100">Reset</a>
+        </div>
+    </form>
+
+    <!-- ORDER COUNT -->
+    <p class="text-muted mb-3">
+        Showing {{ orders.count }} order{% if orders.count != 1 %}s{% endif %}
+    </p>
+
+    <!-- ORDERS TABLE -->
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if order.status == 'pending' %}bg-warning
+                                {% elif order.status == 'processing' %}bg-info
+                                {% elif order.status == 'shipped' %}bg-primary
+                                {% elif order.status == 'delivered' %}bg-success
+                                {% elif order.status == 'cancelled' %}bg-danger
+                                {% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td>₦{{ order.total_amount|floatformat:2|intcomma }}</td>
+                        <td>
+                            {% if order.is_paid %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-dark">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <!-- PREVIOUS -->
+                    {% if orders.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                            href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}
+                                    {% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}
+                                    page={{ orders.previous_page_number }}">
+                                Previous
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    {% endif %}
+
+                    <!-- PAGE NUMBERS -->
+                    {% for num in orders.paginator.page_range %}
+                        {% if orders.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}
+                                        {% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}
+                                        page={{ num }}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- NEXT -->
+                    {% if orders.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                            href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}
+                                    {% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}
+                                    page={{ orders.next_page_number }}">
+                                Next
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">No orders found.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load static %}
+{% include "message.html" %}
+{% block title %}Shop Footwear - Treadlight{% endblock %}
+
+{% block content %}
+
+<div class="bg-light py-3 mb-4">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item active">Products</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container mb-5">
+  <div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-lg-3 mb-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0 fw-bold">Filters</h5>
+        </div>
+        <div class="card-body">
+          <form method="GET" action="">
+            <!-- Search -->
+            <div class="mb-4">
+              <label class="form-label fw-bold small">SEARCH</label>
+              <input 
+                type="text" 
+                name="query" 
+                class="form-control" 
+                placeholder="Search products..." 
+                value="{{ request.GET.query }}"
+              >
+            </div>
+
+            <!-- Gender Filter -->
+            <div class="mb-4">
+              <label class="form-label fw-bold small">GENDER</label>
+              <select name="gender" class="form-select">
+                <option value="">All</option>
+                <option value="M" {% if request.GET.gender == "M" %}selected{% endif %}>Male</option>
+                <option value="F" {% if request.GET.gender == "F" %}selected{% endif %}>Female</option>
+              </select>
+            </div>
+
+            <!-- Price Range -->
+            <div class="mb-4">
+              <label class="form-label fw-bold small">PRICE RANGE</label>
+              <div class="row g-2">
+                <div class="col-6">
+                  <input 
+                    type="number" 
+                    name="min_price" 
+                    class="form-control form-control-sm" 
+                    placeholder="Min ₦" 
+                    value="{{ request.GET.min_price }}"
+                  >
+                </div>
+                <div class="col-6">
+                  <input 
+                    type="number" 
+                    name="max_price" 
+                    class="form-control form-control-sm" 
+                    placeholder="Max ₦" 
+                    value="{{ request.GET.max_price }}"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Sort -->
+            <div class="mb-4">
+              <label class="form-label fw-bold small">SORT BY</label>
+              <select name="sort" class="form-select">
+                <option value="">Default</option>
+                <option value="low-high" {% if request.GET.sort == "low-high" %}selected{% endif %}>Price: Low to High</option>
+                <option value="high-low" {% if request.GET.sort == "high-low" %}selected{% endif %}>Price: High to Low</option>
+                <option value="newest" {% if request.GET.sort == "newest" %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if request.GET.sort == "oldest" %}selected{% endif %}>Oldest First</option>
+              </select>
+            </div>
+
+            <!-- Buttons -->
+            <button type="submit" class="btn btn-orange w-100 mb-2">
+              <i class="bi bi-funnel"></i> Apply Filters
+            </button>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary w-100">
+              <i class="bi bi-x-circle"></i> Reset
+            </a>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold">QUICK CATEGORIES</h6>
+        </div>
+        <div class="list-group list-group-flush">
+          <a href="{% url 'product_list' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-grid"></i> All Products
+          </a>
+          <a href="{% url 'product_list' %}?gender=M" class="list-group-item list-group-item-action">
+            <i class="bi bi-person"></i> Men's Footwear
+          </a>
+          <a href="{% url 'product_list' %}?gender=F" class="list-group-item list-group-item-action">
+            <i class="bi bi-person-dress"></i> Women's Footwear
+          </a>
+          <a href="{% url 'product_list' %}?sort=newest" class="list-group-item list-group-item-action">
+            <i class="bi bi-stars"></i> New Arrivals
+          </a>
+          <a href="{% url 'product_list' %}?sort=low-high" class="list-group-item list-group-item-action">
+            <i class="bi bi-tags"></i> Best Deals
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="col-lg-9">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-1">Footwear Collection</h4>
+          <p class="text-muted small mb-0">
+            <i class="bi bi-check-circle text-success"></i> 
+            Showing {{ products.count }} product{% if products.count != 1 %}s{% endif %}
+          </p>
+        </div>
+        {% if user.is_staff %}
+        <a href="{% url 'add_product' %}" class="btn btn-dark">
+          <i class="bi bi-plus-circle"></i> Add Product
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Active Filters Display -->
+      {% if request.GET.query or request.GET.gender or request.GET.min_price or request.GET.max_price or request.GET.sort %}
+      <div class="alert alert-light border mb-3">
+        <strong>Active Filters:</strong>
+        {% if request.GET.query %}
+          <span class="badge bg-secondary">Search: {{ request.GET.query }}</span>
+        {% endif %}
+        {% if request.GET.gender %}
+          <span class="badge bg-secondary">Gender: {% if request.GET.gender == 'M' %}Male{% else %}Female{% endif %}</span>
+        {% endif %}
+        {% if request.GET.min_price %}
+          <span class="badge bg-secondary">Min: ₦{{ request.GET.min_price }}</span>
+        {% endif %}
+        {% if request.GET.max_price %}
+          <span class="badge bg-secondary">Max: ₦{{ request.GET.max_price }}</span>
+        {% endif %}
+        {% if request.GET.sort %}
+          <span class="badge bg-secondary">Sort: {{ request.GET.sort }}</span>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="badge bg-danger text-white text-decoration-none">
+          <i class="bi bi-x"></i> Clear All
+        </a>
+      </div>
+      {% endif %}
+
+      <!-- Product Grid -->
+      <div class="row g-3">
+        {% for product in products %}
+        <div class="col-lg-4 col-md-6 col-sm-6">
+          <div class="card h-100 border-0 shadow-sm">
+            <div class="position-relative">
+              <a href="{% url 'product_detail' product.slug %}">
+                <img 
+                  src="{{ product.image.url }}" 
+                  class="card-img-top" 
+                  alt="{{ product.name }}" 
+                  style="height: 250px; object-fit: cover;"
+                >
+              </a>
+              
+              {% if product.stock == 0 %}
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+                Out of Stock
+              </span>
+              {% else %}
+              <span class="badge bg-success position-absolute top-0 start-0 m-2">
+                In Stock
+              </span>
+              {% endif %}
+
+              <!-- Wishlist Icon -->
+              <button class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-circle" style="width: 35px; height: 35px;">
+                <i class="bi bi-heart"></i>
+              </button>
+            </div>
+
+            <div class="card-body">
+              <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none text-dark">
+                <h6 class="card-title text-truncate mb-2">{{ product.name }}</h6>
+              </a>
+              
+              <!-- Rating -->
+              <div class="mb-2">
+                <span class="text-warning small">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star"></i>
+                </span>
+                <span class="text-muted small">({{ product.stock }})</span>
+              </div>
+
+              <!-- Price -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-danger fw-bold fs-5">₦{{ product.price }}</span>
+              </div>
+
+              <!-- Add to Cart Button -->
+              {% if product.stock > 0 %}
+              <a href="{% url 'add_to_cart' product.slug %}" class="btn btn-orange btn-sm w-100">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </a>
+              {% else %}
+              <button class="btn btn-secondary btn-sm w-100" disabled>
+                Out of Stock
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+              <i class="bi bi-search fs-1 text-muted mb-3"></i>
+              <h5 class="mb-2">No products found</h5>
+              <p class="text-muted mb-3">Try adjusting your filters or search terms</p>
+              <a href="{% url 'product_list' %}" class="btn btn-orange">Clear Filters</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if products.paginator.num_pages > 1 %}
+      <div class="mt-5">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center">
+            <!-- Previous -->
+            {% if products.has_previous %}
+            <li class="page-item">
+              <a class="page-link" 
+                href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.gender %}gender={{ request.GET.gender }}&{% endif %}{% if request.GET.min_price %}min_price={{ request.GET.min_price }}&{% endif %}{% if request.GET.max_price %}max_price={{ request.GET.max_price }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ products.previous_page_number }}">
+                <i class="bi bi-chevron-left"></i> Previous
+              </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+              <span class="page-link"><i class="bi bi-chevron-left"></i> Previous</span>
+            </li>
+            {% endif %}
+
+            <!-- Page Numbers -->
+            {% for num in products.paginator.page_range %}
+              {% if products.number == num %}
+              <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+              </li>
+              {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+              <li class="page-item">
+                <a class="page-link" 
+                  href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.gender %}gender={{ request.GET.gender }}&{% endif %}{% if request.GET.min_price %}min_price={{ request.GET.min_price }}&{% endif %}{% if request.GET.max_price %}max_price={{ request.GET.max_price }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ num }}">
+                  {{ num }}
+                </a>
+              </li>
+              {% endif %}
+            {% endfor %}
+
+            <!-- Next -->
+            {% if products.has_next %}
+            <li class="page-item">
+              <a class="page-link" 
+                href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.gender %}gender={{ request.GET.gender }}&{% endif %}{% if request.GET.min_price %}min_price={{ request.GET.min_price }}&{% endif %}{% if request.GET.max_price %}max_price={{ request.GET.max_price }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ products.next_page_number }}">
+                Next <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+              <span class="page-link">Next <i class="bi bi-chevron-right"></i></span>
+            </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Payment</h2>
+
+    <div class="row">
+        <!-- Order Summary -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Order #:</strong> {{ order.id }}</p>
+                    <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y" }}</p>
+                    <p><strong>Total Amount:</strong> <span class="text-danger fw-bold fs-4">₦{{ order.total_amount|floatformat:2|intcomma }}</span></p>
+                    <hr>
+                    <h6>Items:</h6>
+                    <ul class="list-unstyled">
+                        {% for item in order.items.all %}
+                        <li>{{ item.product_name }} x {{ item.quantity }} - ₦{{ item.get_subtotal|floatformat:2|intcomma }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Select Payment Method</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Payment Method</strong></label>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" value="card" id="card" required>
+                                <label class="form-check-label" for="card">
+                                    Credit/Debit Card
+                                </label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" value="bank_transfer" id="bank_transfer">
+                                <label class="form-check-label" for="bank_transfer">
+                                    Bank Transfer
+                                </label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" value="cash" id="cash">
+                                <label class="form-check-label" for="cash">
+                                    Cash on Delivery
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Card Payment Fields (shown when card is selected) -->
+                        <div id="card-details" style="display:none;">
+                            <hr>
+                            <h6>Card Details</h6>
+                            <div class="mb-3">
+                                <label for="card_number" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" maxlength="16">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="expiry" class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry" name="expiry" placeholder="MM/YY">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" name="cvv" placeholder="123" maxlength="3">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer Details (shown when bank transfer is selected) -->
+                        <div id="bank-details" style="display:none;">
+                            <hr>
+                            <div class="alert alert-info">
+                                <h6>Bank Account Details:</h6>
+                                <p class="mb-1"><strong>Bank Name:</strong> Treadlight Bank</p>
+                                <p class="mb-1"><strong>Account Number:</strong> 1234567890</p>
+                                <p class="mb-1"><strong>Account Name:</strong> Treadlight Store</p>
+                                <p class="mb-0"><small>Please transfer ₦{{ order.total_amount|floatformat:2|intcomma }} and provide reference below.</small></p>
+                            </div>
+                            <div class="mb-3">
+                                <label for="bank_reference" class="form-label">Transaction Reference</label>
+                                <input type="text" class="form-control" id="bank_reference" name="bank_reference" placeholder="Enter your bank transaction reference">
+                            </div>
+                        </div>
+
+                        <!-- Cash on Delivery Info -->
+                        <div id="cash-details" style="display:none;">
+                            <hr>
+                            <div class="alert alert-warning">
+                                <strong>Cash on Delivery</strong>
+                                <p class="mb-0">You will pay ₦{{ order.total_amount|floatformat:2|intcomma }} when your order is delivered.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 mt-3">Complete Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary">Back to Order</a>
+    </div>
+</div>
+
+<script>
+    // Show/hide payment method details
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.getElementById('card-details').style.display = 'none';
+            document.getElementById('bank-details').style.display = 'none';
+            document.getElementById('cash-details').style.display = 'none';
+            
+            if (this.value === 'card') {
+                document.getElementById('card-details').style.display = 'block';
+            } else if (this.value === 'bank_transfer') {
+                document.getElementById('bank-details').style.display = 'block';
+            } else if (this.value === 'cash') {
+                document.getElementById('cash-details').style.display = 'block';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

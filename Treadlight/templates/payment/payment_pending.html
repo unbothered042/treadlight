@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="orange" class="bi bi-clock-fill" viewBox="0 0 16 16">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                        </svg>
+                    </div>
+                    
+                    <h2 class="text-warning mb-3">Payment Pending</h2>
+                    <p class="lead">Your payment is being processed.</p>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-start">
+                        <p><strong>Transaction ID:</strong> {{ payment.transaction_id }}</p>
+                        <p><strong>Order #:</strong> {{ payment.order.id }}</p>
+                        <p><strong>Amount:</strong> <span class="fw-bold">₦{{ payment.amount|floatformat:2|intcomma }}</span></p>
+                        <p><strong>Payment Method:</strong> {{ payment.get_payment_method_display }}</p>
+                        
+                        {% if payment.payment_method == 'bank_transfer' %}
+                            <div class="alert alert-info mt-3">
+                                <h6>Bank Transfer Instructions:</h6>
+                                <p class="mb-1"><strong>Bank Name:</strong> Treadlight Bank</p>
+                                <p class="mb-1"><strong>Account Number:</strong> 1234567890</p>
+                                <p class="mb-1"><strong>Account Name:</strong> Treadlight Store</p>
+                                <p class="mb-1"><strong>Amount:</strong> ₦{{ payment.amount|floatformat:2|intcomma }}</p>
+                                {% if payment.bank_reference %}
+                                    <p class="mb-0"><strong>Your Reference:</strong> {{ payment.bank_reference }}</p>
+                                {% endif %}
+                            </div>
+                            <p>Please complete the bank transfer and wait for verification. You will receive a confirmation once your payment is verified.</p>
+                        {% elif payment.payment_method == 'cash' %}
+                            <div class="alert alert-warning mt-3">
+                                <strong>Cash on Delivery</strong>
+                                <p class="mb-0">Please have ₦{{ payment.amount|floatformat:2|intcomma }} ready when your order arrives.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'order_detail' payment.order.id %}" class="btn btn-dark me-2">View Order</a>
+                        <a href="{% url 'product_list' %}" class="btn btn-secondary">Continue Shopping</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

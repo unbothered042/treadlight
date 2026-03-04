@@ -1,0 +1,263 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Treadlight | Quality Footwear Online{% endblock %}
+
+{% block content %}
+
+<!-- Hero Carousel Section -->
+<div id="heroCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+  </div>
+  
+  <div class="carousel-inner">
+    <!-- Slide 1 -->
+    <div class="carousel-item active">
+      <div class="bg-warning" style="height: 400px;">
+        <div class="container h-100">
+          <div class="row h-100 align-items-center">
+            <div class="col-lg-6">
+              <h1 class="display-4 fw-bold text-dark">New Arrivals</h1>
+              <p class="lead text-dark">Discover the latest footwear trends for men and women</p>
+              <a href="{% url 'product_list' %}?sort=newest" class="btn btn-dark btn-lg">Shop Now</a>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+              {% if products %}
+                <img src="{{ products.0.image.url }}" alt="New Arrivals" class="img-fluid rounded shadow" style="max-height: 350px; object-fit: cover;">
+              {% else %}
+                <img src="{% static 'images/hero-placeholder.png' %}" alt="New Arrivals" class="img-fluid" style="max-height: 350px;">
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="carousel-item">
+      <div class="bg-info" style="height: 400px;">
+        <div class="container h-100">
+          <div class="row h-100 align-items-center">
+            <div class="col-lg-6">
+              <h1 class="display-4 fw-bold text-white">Flash Sale</h1>
+              <p class="lead text-white">Up to 50% off on selected items</p>
+              <a href="{% url 'product_list' %}" class="btn btn-light btn-lg">Grab Deals</a>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+              {% if products.1 %}
+                <img src="{{ products.1.image.url }}" alt="Flash Sale" class="img-fluid rounded shadow" style="max-height: 350px; object-fit: cover;">
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="carousel-item">
+      <div class="bg-danger" style="height: 400px;">
+        <div class="container h-100">
+          <div class="row h-100 align-items-center">
+            <div class="col-lg-6">
+              <h1 class="display-4 fw-bold text-white">Free Delivery</h1>
+              <p class="lead text-white">On orders above ₦1,000,000</p>
+              <a href="{% url 'product_list' %}" class="btn btn-light btn-lg">Start Shopping</a>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+              {% if products.2 %}
+                <img src="{{ products.2.image.url }}" alt="Free Delivery" class="img-fluid rounded shadow" style="max-height: 350px; object-fit: cover;">
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<div class="container">
+  <!-- Category Cards -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-4">
+      <a href="{% url 'product_list' %}?gender=M" class="text-decoration-none">
+        <div class="card bg-primary text-white">
+          <div class="card-body text-center py-5">
+            <i class="bi bi-person fs-1"></i>
+            <h4 class="mt-3">Men's Footwear</h4>
+            <p class="mb-0">Shop the latest styles</p>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'product_list' %}?gender=F" class="text-decoration-none">
+        <div class="card bg-danger text-white">
+          <div class="card-body text-center py-5">
+            <i class="bi bi-person-dress fs-1"></i>
+            <h4 class="mt-3">Women's Footwear</h4>
+            <p class="mb-0">Elegant and comfortable</p>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'product_list' %}?sort=low-high" class="text-decoration-none">
+        <div class="card bg-success text-white">
+          <div class="card-body text-center py-5">
+            <i class="bi bi-tags fs-1"></i>
+            <h4 class="mt-3">Best Deals</h4>
+            <p class="mb-0">Affordable prices</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Flash Sales Section -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold">
+        <i class="bi bi-lightning-charge-fill text-warning"></i> Flash Sales
+      </h3>
+      <a href="{% url 'product_list' %}" class="text-orange text-decoration-none">
+        See All <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    
+    <div class="row g-3">
+      {% if products %}
+        {% for product in products|slice:":4" %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="card h-100 border-0 shadow-sm">
+            {% if product.stock == 0 %}
+            <div class="position-relative">
+              <a href="{% url 'product_detail' product.slug %}">
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
+              </a>
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2">Out of Stock</span>
+            </div>
+            {% else %}
+            <a href="{% url 'product_detail' product.slug %}">
+              <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
+            </a>
+            {% endif %}
+            <div class="card-body">
+              <h6 class="card-title text-truncate">{{ product.name }}</h6>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-danger fw-bold fs-5">₦{{ product.price }}</span>
+              </div>
+              <div class="text-muted small mb-2">
+                <i class="bi bi-star-fill text-warning"></i>
+                <i class="bi bi-star-fill text-warning"></i>
+                <i class="bi bi-star-fill text-warning"></i>
+                <i class="bi bi-star-fill text-warning"></i>
+                <i class="bi bi-star text-warning"></i>
+                <span>({{ product.stock }} in stock)</span>
+              </div>
+              <a href="{% url 'add_to_cart' product.slug %}" class="btn btn-orange btn-sm w-100">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12">
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No products available yet. Check back soon!
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Top Deals Section -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold">
+        <i class="bi bi-fire text-danger"></i> Top Deals
+      </h3>
+      <a href="{% url 'product_list' %}?sort=low-high" class="text-orange text-decoration-none">
+        See All <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% if products %}
+        {% for product in products|slice:"4:8" %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="card h-100 border-0 shadow-sm">
+            <a href="{% url 'product_detail' product.slug %}">
+              <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
+            </a>
+            <div class="card-body">
+              <h6 class="card-title text-truncate">{{ product.name }}</h6>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-danger fw-bold fs-5">₦{{ product.price }}</span>
+              </div>
+              <a href="{% url 'add_to_cart' product.slug %}" class="btn btn-outline-dark btn-sm w-100">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Promotional Banners -->
+  <section class="mb-5">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card bg-dark text-white border-0">
+          <div class="card-body p-4">
+            <h4 class="fw-bold">Free Shipping</h4>
+            <p>On all orders above ₦1,000,000</p>
+            <a href="{% url 'product_list' %}" class="btn btn-light btn-sm">Shop Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card text-white border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <div class="card-body p-4">
+            <h4 class="fw-bold">Quality Guaranteed</h4>
+            <p>100% authentic products</p>
+            <a href="{% url 'product_list' %}" class="btn btn-light btn-sm">Learn More</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section class="mb-5">
+    <div class="card bg-light border-0">
+      <div class="card-body text-center py-5">
+        <h3 class="fw-bold mb-3">Subscribe to Our Newsletter</h3>
+        <p class="text-muted mb-4">Get updates on new arrivals and exclusive deals</p>
+        <div class="row justify-content-center">
+          <div class="col-md-6">
+            <div class="input-group">
+              <input type="email" class="form-control" placeholder="Enter your email">
+              <button class="btn btn-orange">Subscribe</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% endblock %}
